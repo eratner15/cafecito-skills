@@ -1,0 +1,20 @@
+[
+  {
+    "id": "home",
+    "out": "og-card.png",
+    "theme": "cream",
+    "accent": "#a33420",
+    "plate": "none",
+    "motif": "<div class=\"motif stat\"><u>Season win rate</u><b>30.9%</b><s>vs 5.3% fair share</s></div>",
+    "body": "<div class=\"eyebrow\">Your Lab &middot; Project</div><h1 class=\"headline\">A headline with one <em>accented</em> word.</h1><p class=\"footer\">Detail &middot; Detail &middot; <b>yoursite.com</b></p><div class=\"bar\"></div>"
+  },
+  {
+    "id": "dark-example",
+    "out": "dark-og-card.png",
+    "theme": "dark",
+    "accent": "#25d07a",
+    "plate": "none",
+    "motif": "",
+    "body": "<div class=\"logo\"><strong>Title</strong><span>Suffix</span></div><div class=\"rule\"></div><p class=\"headline\">Short line of display type.</p><p class=\"footer\">Detail &middot; <b>Accented detail</b></p>"
+  }
+]

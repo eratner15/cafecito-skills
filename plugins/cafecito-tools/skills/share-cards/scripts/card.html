@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family:"Archivo Black"; src:url("../fonts/archivo-black.woff2") format("woff2"); }
+  @font-face { font-family:"IBM Plex Mono"; src:url("../fonts/ibm-plex-mono.woff2") format("woff2"); font-weight:600; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1200px;height:630px;overflow:hidden}
+  body{position:relative;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- dark (Recall family) ---------- */
+  body.dark{background:#080b12;color:#f4ead5}
+  body.dark .plate{position:absolute;inset:0;background:var(--plate) center/cover no-repeat}
+  body.dark main{position:relative;z-index:2;width:760px;height:100%;padding:62px 0 54px 74px;
+    display:flex;flex-direction:column}
+  body.dark .logo{display:flex;align-items:baseline;gap:18px;text-transform:uppercase}
+  body.dark .logo strong{font:400 94px/.8 "Archivo Black",sans-serif;letter-spacing:-.07em}
+  body.dark .logo span{color:var(--accent);font:600 43px/1 "IBM Plex Mono",monospace;
+    letter-spacing:-.08em;transform:skew(-8deg) rotate(-3deg)}
+  body.dark .rule{width:590px;height:2px;margin:38px 0 30px;background:#344364}
+  body.dark .headline{max-width:620px;color:#f4ead5;font:400 58px/.96 "Archivo Black",sans-serif;
+    letter-spacing:-.045em;text-transform:uppercase}
+  body.dark .footer{position:absolute;left:76px;bottom:50px;margin:0;color:#f4ead5;font-size:16px;
+    letter-spacing:.08em;text-transform:uppercase}
+  body.dark .footer b{color:var(--accent)}
+
+  /* ---------- cream (editorial) ---------- */
+  body.cream{background:#f5f1ea;color:#171411;font-family:"IBM Plex Mono",monospace}
+  body.cream::before{content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 14% 10%, rgba(31,58,46,.07) 0%, transparent 40%),
+      radial-gradient(circle at 88% 82%, rgba(163,52,32,.06) 0%, transparent 44%)}
+  body.cream main{position:static;z-index:2;padding:60px 74px 52px}
+  body.cream .eyebrow{font-size:15px;letter-spacing:.19em;text-transform:uppercase;
+    color:var(--accent);font-weight:600}
+  body.cream .headline{margin-top:20px;max-width:15ch;font:400 76px/.98 "Archivo Black",sans-serif;
+    letter-spacing:-.035em;color:#171411}
+  body.cream .headline em{font-style:normal;color:var(--accent)}
+  body.cream .footer{position:absolute;left:74px;bottom:46px;z-index:3;font-size:15px;
+    letter-spacing:.13em;text-transform:uppercase;color:#52493a}
+  body.cream .footer b{color:var(--accent)}
+  body.cream .bar{position:absolute;left:0;right:0;bottom:0;height:12px;background:var(--accent);z-index:3}
+
+  /* ---------- motif slots ---------- */
+  .motif{position:absolute;z-index:1}
+
+  /* ticker board */
+  .board{right:0;top:0;bottom:0;width:452px;display:grid;
+    grid-template-columns:repeat(4,1fr);align-content:center;gap:14px 10px;padding:0 40px 0 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 46%,#000 100%)}
+  .board i{font:600 27px/1 "IBM Plex Mono",monospace;font-style:normal;color:#1e6f4a;
+    letter-spacing:.04em;opacity:.55}
+  .board i.hot{color:#25d07a;opacity:1}
+  .board i.dim{opacity:.24}
+
+  /* arcade tiles */
+  .tiles{right:56px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:11px;
+    align-items:flex-end}
+  .tiles i{font-style:normal;font:600 18px/1 "IBM Plex Mono",monospace;letter-spacing:.13em;
+    text-transform:uppercase;padding:11px 17px;border:2px solid #171411;color:#171411;
+    background:#faf7f1}
+  .tiles i.on{background:#171411;color:#f5f1ea}
+
+  /* nfl stat block */
+  .stat{right:64px;top:50%;transform:translateY(-50%);text-align:right}
+  .stat u{display:block;text-decoration:none;font-size:14px;letter-spacing:.17em;
+    text-transform:uppercase;color:#52493a}
+  .stat b{display:block;font:400 92px/.92 "Archivo Black",sans-serif;letter-spacing:-.04em;
+    color:var(--accent);margin:6px 0 2px}
+  .stat s{display:block;text-decoration:none;font-size:15px;letter-spacing:.1em;color:#52493a}
+  .stat hr{border:0;border-top:2px solid #171411;margin:22px 0 18px}
+</style>
+</head>
+<body class="{{theme}}" style="--accent:{{accent}};--plate:{{plate}}">
+  {{motif}}
+  <main>
+    {{body}}
+  </main>
+</body>
+</html>
