@@ -24,6 +24,24 @@ Then `/reload-plugins` if the install summary asks for it.
 Skills are model-invoked — Claude reaches for them when the task matches. You can
 also call one directly, e.g. `/cafecito-tools:deploy-safety`.
 
+## The deploy guard
+
+The plugin also installs a `PreToolUse` hook that fires on `wrangler deploy`. Skills
+are advice Claude may or may not reach for; this is enforcement.
+
+**It blocks** a bare `wrangler deploy` in a repo whose config defines per-environment
+blocks. That deploy targets the base config, exits 0, prints a success message, and
+updates none of the environments. It is the quietest failure in the set — you find
+out when the change doesn't appear in production and assume something else is wrong.
+
+**It asks** when the tree has untracked paths that could plausibly be served, or when
+the branch is ahead of origin. Untracked-but-live files are the ones a deploy from a
+clean checkout deletes, because no branch operation can rescue what was never
+committed. Docs, plans and CI config are filtered out — warning about those trains
+you to ignore the warning.
+
+Everything else passes straight through, silently.
+
 ## Updates
 
 `plugin.json` deliberately has **no `version` field**. For git sources, Claude Code

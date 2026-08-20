@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+# PreToolUse guard for `wrangler deploy`.
+#
+# Catches the failure modes that have actually cost time, in order of how quietly
+# they fail:
+#
+#   1. BLOCK  — per-environment wrangler config, no --env flag. The deploy reports
+#               success and updates nothing. Silent, and the worst of the three.
+#   2. WARN   — untracked files present. If production serves them, a deploy from a
+#               clean checkout deletes them. This nearly took out a live site.
+#   3. WARN   — dist/ older than source. Ships a stale build, reports success.
+#
+# Exit 0 allows. Exit 2 blocks and shows stderr to Claude.
+
+set -uo pipefail
+input=$(cat)
+cmd=$(jq -r '.tool_input.command // ""' <<<"$input" 2>/dev/null)
+cwd=$(jq -r '.cwd // ""' <<<"$input" 2>/dev/null)
+
+# Only care about wrangler deploys. Everything else passes straight through.
+[[ "$cmd" == *"wrangler deploy"* ]] || exit 0
+[[ -n "$cwd" && -d "$cwd" ]] || exit 0
+cd "$cwd" 2>/dev/null || exit 0
+
+cfg=""
+for f in wrangler.toml wrangler.jsonc wrangler.json; do
+  [[ -f "$f" ]] && { cfg="$f"; break; }
+done
+[[ -n "$cfg" ]] || exit 0
+
+# ---------------------------------------------------------------- 1. BLOCK
+# Per-environment config without --env targets the base config, not any
+# environment. Wrangler exits 0 and nothing changes.
+if grep -qE '^\s*\[env\.|"env"\s*:' "$cfg" && [[ "$cmd" != *"--env"* && "$cmd" != *" -e "* ]]; then
+  envs=$(grep -oE '^\s*\[env\.[a-zA-Z0-9_-]+\]' "$cfg" 2>/dev/null \
+         | sed -E 's/.*\[env\.([^]]+)\].*/\1/' | tr '\n' ' ')
+  if [[ -z "${envs// }" ]]; then
+    envs=$(python3 -c "
+import json,re,sys
+try:
+    t=re.sub(r'//.*','',open('$cfg').read())
+    print(' '.join(json.loads(t).get('env',{}).keys()))
+except Exception: pass" 2>/dev/null)
+  fi
+  {
+    echo "BLOCKED: '$cfg' defines per-environment configs but this deploy has no --env flag."
+    echo ""
+    echo "A bare 'wrangler deploy' here targets the BASE config, not any environment."
+    echo "It will exit 0, print a success message, and update none of the environments."
+    echo ""
+    [[ -n "${envs// }" ]] && echo "Environments defined: ${envs}"
+    echo ""
+    echo "Use:  wrangler deploy --env <name>"
+    echo ""
+    echo "If this repo builds per-environment output, build first or a stale dist/ ships:"
+    echo "      GAME=<name> npm run build   # or the project's equivalent"
+    echo ""
+    echo "If you genuinely mean to deploy the base config, say so explicitly and re-run."
+  } >&2
+  exit 2
+fi
+
+# ---------------------------------------------------------------- 2. WARN
+warn=""
+
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  # Only flag untracked paths that could plausibly be served. Docs, plans and
+  # CI config are not deploy risk and warning about them trains you to ignore this.
+  untracked_list=$(git status --porcelain 2>/dev/null | grep '^??' | sed 's/^?? //' \
+    | grep -vE '^(docs?|plans?|\.github|\.vscode|scripts|test|tests)/' \
+    | grep -vE '^[^/]*\.(md|txt)$' || true)
+  untracked=$(printf '%s' "$untracked_list" | grep -c . || true)
+  if [[ "${untracked:-0}" -gt 0 ]]; then
+    sample=$(printf '%s\n' "$untracked_list" | head -3 | sed 's/^/    /')
+    warn+="${untracked} untracked path(s) in this tree. If production serves any of them, a deploy from a clean checkout deletes them.\n${sample}\n"
+  fi
+  branch=$(git branch --show-current 2>/dev/null)
+  if [[ -n "$branch" ]] && git rev-parse --verify "origin/$branch" >/dev/null 2>&1; then
+    ahead=$(git rev-list --count "origin/$branch..HEAD" 2>/dev/null || echo 0)
+    [[ "${ahead:-0}" -gt 0 ]] && warn+="Branch '${branch}' is ${ahead} commit(s) ahead of origin — deploying unpushed work.\n"
+  fi
+fi
+
+# ---------------------------------------------------------------- 3. WARN
+if [[ -d dist && -d src ]]; then
+  newest_src=$(find src -type f -newer dist -print -quit 2>/dev/null)
+  [[ -n "$newest_src" ]] && warn+="src/ has files newer than dist/ — the build may be stale. Deploy would ship old output.\n"
+fi
+
+if [[ -n "$warn" ]]; then
+  jq -n --arg w "$(printf '%b' "$warn")" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "ask",
+      permissionDecisionReason: ("Pre-deploy check:\n" + $w + "\nVerify content hashes after deploying — caches return 200 for stale assets.")
+    }
+  }'
+fi
+exit 0
