@@ -8,7 +8,7 @@
     {
       "name": "cafecito-tools",
       "source": "./plugins/cafecito-tools",
-      "description": "Working practices distilled from real incidents: pre-deploy divergence checks, social card generation, and adversarial review of analysis."
+      "description": "Working practices distilled from real incidents: pre-deploy divergence checks, social card generation, adversarial review of analysis, and a four-step intake gate for new skills."
     }
   ]
 }

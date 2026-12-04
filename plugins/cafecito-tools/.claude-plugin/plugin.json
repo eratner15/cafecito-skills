@@ -1,5 +1,5 @@
 {
   "name": "cafecito-tools",
-  "description": "Three skills earned the hard way: catching deploys that would delete live files, generating social cards that actually render, and reviewing analysis by running its own code against it.",
+  "description": "Four skills earned the hard way: catching deploys that would delete live files, generating social cards that actually render, reviewing analysis by running its own code against it, and vetting every new skill before an agent loads it.",
   "author": { "name": "Evan Ratner" }
 }
