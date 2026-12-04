@@ -20,6 +20,7 @@ Then `/reload-plugins` if the install summary asks for it.
 | `deploy-safety` | Before any production deploy, especially from a branch that isn't the one production was last shipped from |
 | `share-cards` | A page previews as a bare link, or cards look wrong or duplicated |
 | `adversarial-review` | Asked to steelman, pressure-test, or find gaps in an analysis |
+| `skill-intake` | Before loading, installing, or writing a skill. Runs the gap through Pólya's four steps and logs the result to a skill ledger |
 
 Skills are model-invoked — Claude reaches for them when the task matches. You can
 also call one directly, e.g. `/cafecito-tools:deploy-safety`.
